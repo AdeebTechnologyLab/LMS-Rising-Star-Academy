@@ -30,10 +30,11 @@ CREATE TABLE academic_sessions (
 
 CREATE TABLE classes (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
   section VARCHAR(50),
   active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_class_name_section (name, section)
 );
 
 CREATE TABLE subjects (
@@ -103,6 +104,14 @@ CREATE TABLE students (
   FOREIGN KEY (class_id) REFERENCES classes(id)
 );
 
+CREATE TABLE student_subjects (
+  student_id INT NOT NULL,
+  subject_id INT NOT NULL,
+  PRIMARY KEY (student_id, subject_id),
+  FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+  FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
+);
+
 CREATE TABLE student_class_history (
   id INT AUTO_INCREMENT PRIMARY KEY,
   student_id INT NOT NULL,
@@ -118,6 +127,7 @@ CREATE TABLE attendance (
   class_id INT NOT NULL,
   attendance_date DATE NOT NULL,
   status ENUM('present','absent','leave') NOT NULL,
+  marked_at DATETIME NULL DEFAULT NULL,
   UNIQUE KEY uq_attendance (student_id, attendance_date),
   FOREIGN KEY (student_id) REFERENCES students(id),
   FOREIGN KEY (class_id) REFERENCES classes(id)

@@ -37,6 +37,11 @@ async function main() {
     await connection.query('ALTER TABLE subjects ADD COLUMN active BOOLEAN NOT NULL DEFAULT TRUE');
   }
 
+  const [attendanceMarkedAtColumns] = await connection.query("SHOW COLUMNS FROM attendance LIKE 'marked_at'");
+  if (!attendanceMarkedAtColumns.length) {
+    await connection.query('ALTER TABLE attendance ADD COLUMN marked_at DATETIME NULL DEFAULT NULL');
+  }
+
   await connection.query("INSERT IGNORE INTO roles(name) VALUES ('admin'), ('teacher')");
   await connection.query("INSERT IGNORE INTO academic_sessions(name, is_current) VALUES ('2026-2027', TRUE)");
 
